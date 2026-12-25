@@ -1,4 +1,4 @@
-import { parseDate, nightsBetween } from './parse.js';
+import { parseDate, nightsBetween, tripDays } from './parse.js';
 
 const slug = (s) => String(s || '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 
@@ -32,7 +32,7 @@ export function fileStem(booking) {
 export function buildSummaryText(f) {
   const a = parseDate(f.outbound?.date);
   const b = parseDate(f.return_?.date);
-  const days = a && b ? Math.round((b.d - a.d) / 86400000) + 1 : 0;
+  const days = tripDays(f.outbound, f.return_);
   const range = a && b
     ? (a.mmm === b.mmm ? `${a.dd} - ${b.dd} ${a.mmm}` : `${a.dd} ${a.mmm} - ${b.dd} ${b.mmm}`)
     : '';

@@ -178,6 +178,11 @@ export function nightsBetween(a, b) {
   return Math.round((pb.d - pa.d) / 86400000);
 }
 
+export function tripDays(outbound, return_) {
+  const n = nightsBetween(outbound?.date, return_?.date);
+  return n ? n + 1 : 0;
+}
+
 function parseHotels(doc) {
   const out = [];
   doc.querySelectorAll('h5').forEach((h5) => {

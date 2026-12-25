@@ -1,4 +1,5 @@
 import { defaultPalette } from './theme';
+import { tripDays } from './parse.js';
 
 export { defaultPalette };
 
@@ -162,6 +163,11 @@ export function buildSvg(f, paletteOverride) {
     <rect x="0" y="0" width="280" height="42" rx="21" fill="${p.primaryDark}"/>
     <text x="24" y="27" font-size="15" font-weight="700" fill="${p.priceChipLabel}">${f.tripRange}</text>
   </g>
+  ${tripDays(f.outbound, f.return_) ? `
+  <g transform="translate(580,135)">
+    <rect x="0" y="0" width="140" height="42" rx="21" fill="${p.accent}"/>
+    <text x="24" y="27" font-size="16" font-weight="800" fill="${p.priceChipText}">${tripDays(f.outbound, f.return_)} DAYS</text>
+  </g>` : ''}
 
   <g transform="translate(0,${flightsSectionY})">
     <text x="60" y="30" class="section">✈  Flights</text>

@@ -1,10 +1,16 @@
+import { tripDays } from '../lib/parse.js';
+
 export default function Preview({ fields: f }) {
+  const days = tripDays(f.outbound, f.return_);
   return (
     <div className="pv">
       <header className="pv-header">
         <div className="pv-title">Your Hajj Package</div>
         <div className="pv-sub">{f.packageName}</div>
-        <div className="pv-meta">{f.pilgrimCount} {f.pilgrimCount === 1 ? 'traveller' : 'travellers'} · {f.tripRange}</div>
+        <div className="pv-meta">
+          {days ? `${days} days · ` : ''}
+          {f.pilgrimCount} {f.pilgrimCount === 1 ? 'traveller' : 'travellers'} · {f.tripRange}
+        </div>
       </header>
 
       <Section title="Flights">
