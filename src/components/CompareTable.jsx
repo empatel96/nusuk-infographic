@@ -1,23 +1,13 @@
 import { Fragment, useState } from 'react';
 import Preview from './Preview.jsx';
 import { recomputePrices } from '../lib/recompute.js';
-
-const parseD = (s) => {
-  if (!s) return null;
-  const [dd, mmm, yyyy] = s.split('-');
-  const d = new Date(`${mmm} ${dd} ${yyyy}`);
-  return isNaN(d) ? null : { d, dd: parseInt(dd, 10), mmm, yyyy };
-};
-const nights = (ci, co) => {
-  const a = parseD(ci), b = parseD(co);
-  return a && b ? Math.round((b.d - a.d) / 86400000) : 0;
-};
+import { nightsBetween } from '../lib/parse.js';
 
 function rowFor(b) {
   const f = b.fields;
   if (!f) return null;
   const prices = recomputePrices(f);
-  const hotels = f.hotels?.map((h) => `${h.hotel || h.label || '?'} · ${nights(h.checkIn, h.checkOut)}n`).join(', ') || '';
+  const hotels = f.hotels?.map((h) => `${h.hotel || h.label || '?'} · ${nightsBetween(h.checkIn, h.checkOut)}n`).join(', ') || '';
   return {
     id: b.id,
     name: b.name,

@@ -165,11 +165,17 @@ export function parseRoomOptions(doc, fxRate) {
   return out;
 }
 
-function nightsBetween(a, b) {
-  const pa = Date.parse(a.replace(/-/g, ' '));
-  const pb = Date.parse(b.replace(/-/g, ' '));
-  if (isNaN(pa) || isNaN(pb)) return 0;
-  return Math.round((pb - pa) / 86400000);
+export function parseDate(s) {
+  if (!s) return null;
+  const [dd, mmm, yyyy] = s.split('-');
+  const d = new Date(`${mmm} ${dd} ${yyyy}`);
+  return isNaN(d) ? null : { d, dd: parseInt(dd, 10), mmm, yyyy };
+}
+
+export function nightsBetween(a, b) {
+  const pa = parseDate(a), pb = parseDate(b);
+  if (!pa || !pb) return 0;
+  return Math.round((pb.d - pa.d) / 86400000);
 }
 
 function parseHotels(doc) {

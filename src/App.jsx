@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { toFields, tripRangeFrom } from './lib/parse.js';
+import { toFields, tripRangeFrom, parseDate, nightsBetween } from './lib/parse.js';
 import { recomputePrices } from './lib/recompute.js';
 import { buildSvg, svgToPng, downloadBlob } from './lib/buildSvg.js';
 import Controls from './components/Controls.jsx';
@@ -79,12 +79,12 @@ const loadSaved = () => {
 };
 
 export default function App() {
-  const saved = loadSaved();
-  const [bookings, setBookings] = useState(saved.bookings);
-  const [activeId, setActiveId] = useState(saved.activeId || saved.bookings[0].id);
+  const [initial] = useState(loadSaved);
+  const [bookings, setBookings] = useState(initial.bookings);
+  const [activeId, setActiveId] = useState(initial.activeId || initial.bookings[0].id);
   const [view, setView] = useState('edit');
-  const [fx, setFx] = useState(saved.fx ?? 0.21);
-  const [fxDate, setFxDate] = useState(saved.fxDate || '');
+  const [fx, setFx] = useState(initial.fx ?? 0.21);
+  const [fxDate, setFxDate] = useState(initial.fxDate || '');
   const [status, setStatus] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -186,23 +186,14 @@ export default function App() {
   function copySummary() {
     if (!viewFields) return;
     const f = viewFields;
-    const parseD = (s) => {
-      if (!s) return null;
-      const [dd, mmm, yyyy] = s.split('-');
-      const d = new Date(`${mmm} ${dd} ${yyyy}`);
-      return isNaN(d) ? null : { d, dd: parseInt(dd, 10), mmm, yyyy };
-    };
-    const a = parseD(f.outbound?.date);
-    const b = parseD(f.return_?.date);
+    const a = parseDate(f.outbound?.date);
+    const b = parseDate(f.return_?.date);
     const days = a && b ? Math.round((b.d - a.d) / 86400000) + 1 : 0;
     const range = a && b
       ? (a.mmm === b.mmm ? `${a.dd} - ${b.dd} ${a.mmm}` : `${a.dd} ${a.mmm} - ${b.dd} ${b.mmm}`)
       : '';
     const tail = days && range ? `${days} days (${range})` : (days ? `${days} days` : range);
-    const nightsFor = (h) => {
-      const ci = parseD(h.checkIn), co = parseD(h.checkOut);
-      return ci && co ? Math.round((co.d - ci.d) / 86400000) : 0;
-    };
+    const nightsFor = (h) => nightsBetween(h.checkIn, h.checkOut);
     const roomFor = (i) => {
       const picks = f.roomOptions?.[i]?.rooms.filter((r) => r.qty > 0) || [];
       if (picks.length) return picks.map((r) => `${r.type}${r.qty > 1 ? ` x${r.qty}` : ''}`).join(', ');

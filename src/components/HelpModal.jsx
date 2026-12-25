@@ -117,7 +117,7 @@ export default function HelpModal({ open, onClose }) {
           <summary>6. Download and share</summary>
           <ol>
             <li>
-              <b>Download PNG</b> saves the infographic as an image.
+              <b>Download image</b> saves the infographic as an image (PNG).
             </li>
             <li>
               <b>Copy text summary</b> copies a short text block for WhatsApp or

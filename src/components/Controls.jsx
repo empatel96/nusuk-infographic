@@ -104,7 +104,7 @@ export default function Controls({
             </button>
           )}
           <button type='button' onClick={onDownloadPng}>
-            Download PNG
+            Download Image
           </button>
           <button type='button' onClick={onCopySummary}>
             Copy text summary
