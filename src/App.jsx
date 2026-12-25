@@ -9,6 +9,7 @@ import Preview from './components/Preview.jsx';
 import Tabs from './components/Tabs.jsx';
 import CompareTable from './components/CompareTable.jsx';
 import Toast from './components/Toast.jsx';
+import HelpModal from './components/HelpModal.jsx';
 
 const STORAGE_KEY = 'nusuk-infographic:v1';
 const flag = (name) => {
@@ -85,6 +86,7 @@ export default function App() {
   const [fx, setFx] = useState(saved.fx ?? 0.21);
   const [fxDate, setFxDate] = useState(saved.fxDate || '');
   const [status, setStatus] = useState('');
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -308,6 +310,9 @@ export default function App() {
           <h1>Nusuk Hajj → Infographic</h1>
           <p>Paste the booking page HTML, get an image.</p>
         </div>
+        <button type="button" className="header-help" onClick={() => setHelpOpen(true)}>
+          Help
+        </button>
         <label className="header-import">
           <span>Import Backup</span>
           <input
@@ -375,6 +380,7 @@ export default function App() {
         Built by <a href="https://github.com/empatel96" target="_blank" rel="noreferrer">Muhammed Patel</a>
       </footer>
       <Toast status={status} onDismiss={() => setStatus('')} />
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }

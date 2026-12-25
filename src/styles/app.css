@@ -625,3 +625,95 @@ body {
   margin: 8px 0 12px;
 }
 .cmp-hint { font-size: 11px; color: var(--muted); margin: 10px 0 0; }
+
+/* ---------- Help button + modal ---------- */
+.header-help {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  background: #fff;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.header-help:hover { background: #f0f8f4; }
+
+.help-dialog {
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  max-width: 560px;
+  width: calc(100% - 32px);
+  max-height: 85dvh;
+  background: var(--cream);
+  color: var(--ink);
+}
+.help-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.help-body { padding: 20px 24px 24px; overflow-y: auto; max-height: 85dvh; }
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.help-head h2 { margin: 0; font-size: 18px; }
+.help-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+.help-close:hover { color: var(--ink); }
+.help-intro { margin: 0 0 14px; color: var(--muted); }
+.help-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: #fff6e0;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.help-body details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.help-body details:last-of-type { border-bottom: 1px solid var(--line); }
+.help-body summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.help-body summary::-webkit-details-marker { display: none; }
+.help-body summary::before {
+  content: '+';
+  display: inline-block;
+  width: 14px;
+  color: var(--green);
+  font-weight: 700;
+}
+.help-body details[open] > summary::before { content: '−'; }
+.help-body details p { margin: 8px 0 4px; line-height: 1.5; }
+.help-body details ol {
+  margin: 8px 0 4px;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+.help-body details ol li { margin: 4px 0; }
+.help-body kbd {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-family: inherit;
+}
