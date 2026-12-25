@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nusuk Hajj → Infographic</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <h1>Nusuk Hajj → Infographic</h1>
+    <p class="muted">Paste the booking page HTML, get an image.</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label>
+        <span>Nusuk booking page HTML</span>
+        <textarea id="html" spellcheck="false" placeholder="View source of the configuration page, paste the whole document here."></textarea>
+      </label>
+
+      <label>
+        <span>Rooming page HTML (optional)</span>
+        <textarea id="roomingHtml" spellcheck="false" placeholder="View source of the Rooming Configuration page. Leave empty to skip the Room Options section."></textarea>
+      </label>
+
+      <label>
+        <span>Flight options page HTML (optional)</span>
+        <textarea id="flightHtml" spellcheck="false" placeholder="View source of the Configure Flights page. Leave empty to skip the Flight Options controls."></textarea>
+      </label>
+
+      <div class="row">
+        <label class="rate">
+          <span>GBP per SAR</span>
+          <input id="fx" type="number" step="0.001" value="0.21">
+        </label>
+        <button id="generate" type="button">Generate</button>
+      </div>
+
+      <div id="roomControls"></div>
+
+      <div class="downloads" hidden>
+        <button id="dlSvg" type="button">Download SVG</button>
+        <button id="dlPng" type="button">Download PNG</button>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="preview">
+      <div id="preview"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
