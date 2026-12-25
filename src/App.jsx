@@ -371,6 +371,9 @@ export default function App() {
               : <p className="empty">Preview appears here.</p>}
         </section>
       </main>
+      <footer className="app-footer">
+        Built by <a href="https://github.com/empatel96" target="_blank" rel="noreferrer">Muhammed Patel</a>
+      </footer>
       <Toast status={status} onDismiss={() => setStatus('')} />
     </div>
   );

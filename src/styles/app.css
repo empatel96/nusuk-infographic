@@ -86,6 +86,16 @@ body {
   margin: 0;
 }
 
+.app-footer {
+  flex: 0 0 auto;
+  padding: 8px 24px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.app-footer a { color: var(--green); text-decoration: none; font-weight: 700; }
+.app-footer a:hover { text-decoration: underline; }
+
 @media (max-width: 900px) {
   html, body, #root { height: auto; overflow: visible; }
   .app-main { flex-direction: column; }
