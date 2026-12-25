@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { toFields, tripRangeFrom, parseDate, nightsBetween } from './lib/parse.js';
+import { toFields, tripRangeFrom } from './lib/parse.js';
 import { recomputePrices } from './lib/recompute.js';
 import { buildSvg, svgToPng, downloadBlob } from './lib/buildSvg.js';
+import { fileStem, buildSummaryText } from './lib/format.js';
+import { STORAGE_KEY, newId, emptyBooking, migrate, loadSaved } from './lib/storage.js';
 import Controls from './components/Controls.jsx';
 import RoomPanel from './components/RoomPanel.jsx';
 import FlightPanel from './components/FlightPanel.jsx';
@@ -11,7 +13,6 @@ import CompareTable from './components/CompareTable.jsx';
 import Toast from './components/Toast.jsx';
 import HelpModal from './components/HelpModal.jsx';
 
-const STORAGE_KEY = 'nusuk-infographic:v1';
 const flag = (name) => {
   const url = new URLSearchParams(location.search).get(name);
   if (url != null) {
@@ -22,61 +23,6 @@ const flag = (name) => {
   return localStorage.getItem(`nusuk:flags:${name}`) === 'true';
 };
 const SHOW_SVG_DOWNLOAD = flag('downloadSvg');
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
-const emptyBooking = (name) => ({
-  id: newId(), name, html: '', roomingHtml: '', flightHtml: '', fields: null,
-});
-const slug = (s) => String(s || '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
-const shortDate = (d) => {
-  if (!d) return '';
-  const [dd, mmm] = d.split('-');
-  return dd && mmm ? `${dd}${mmm}`.toLowerCase() : '';
-};
-function roomStem(f) {
-  if (!f.roomOptions) return '';
-  const picks = [];
-  for (const h of f.roomOptions) {
-    for (const r of h.rooms) if (r.qty > 0) picks.push(`${slug(r.type)}${r.qty > 1 ? r.qty : ''}`);
-  }
-  return picks.join('-');
-}
-function fileStem(booking) {
-  const f = booking.fields;
-  if (!f) return slug(booking.name) || 'booking';
-  const parts = [
-    slug(f.packageName) || slug(booking.name) || 'booking',
-    f.pilgrimCount ? `${f.pilgrimCount}p` : '',
-    [shortDate(f.outbound?.date), shortDate(f.return_?.date)].filter(Boolean).join('-'),
-    roomStem(f),
-  ].filter(Boolean);
-  return parts.join('-');
-}
-
-function migrate(saved) {
-  if (saved?.bookings?.length) return saved;
-  // Old shape: single booking at top level.
-  if (saved?.html || saved?.fields) {
-    return {
-      bookings: [{
-        id: newId(),
-        name: saved.fields?.packageName || 'Booking 1',
-        html: saved.html || '',
-        roomingHtml: saved.roomingHtml || '',
-        flightHtml: saved.flightHtml || '',
-        fields: saved.fields || null,
-      }],
-      activeId: null,
-      fx: saved.fx ?? 0.21,
-      fxDate: saved.fxDate || '',
-    };
-  }
-  return { bookings: [emptyBooking('Booking 1')], activeId: null, fx: 0.21, fxDate: '' };
-}
-
-const loadSaved = () => {
-  try { return migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}); }
-  catch { return migrate({}); }
-};
 
 export default function App() {
   const [initial] = useState(loadSaved);
@@ -185,34 +131,7 @@ export default function App() {
 
   function copySummary() {
     if (!viewFields) return;
-    const f = viewFields;
-    const a = parseDate(f.outbound?.date);
-    const b = parseDate(f.return_?.date);
-    const days = a && b ? Math.round((b.d - a.d) / 86400000) + 1 : 0;
-    const range = a && b
-      ? (a.mmm === b.mmm ? `${a.dd} - ${b.dd} ${a.mmm}` : `${a.dd} ${a.mmm} - ${b.dd} ${b.mmm}`)
-      : '';
-    const tail = days && range ? `${days} days (${range})` : (days ? `${days} days` : range);
-    const nightsFor = (h) => nightsBetween(h.checkIn, h.checkOut);
-    const roomFor = (i) => {
-      const picks = f.roomOptions?.[i]?.rooms.filter((r) => r.qty > 0) || [];
-      if (picks.length) return picks.map((r) => `${r.type}${r.qty > 1 ? ` x${r.qty}` : ''}`).join(', ');
-      return f.hotels?.[i]?.roomLine?.split(' · ')[0] || '';
-    };
-    const hotelLines = f.hotels?.map((h, i) => {
-      const n = nightsFor(h);
-      const room = roomFor(i);
-      const bits = [room, n && `${n} nights`].filter(Boolean).join(', ');
-      return h.hotel ? `• ${h.hotel}${bits ? ` — ${bits}` : ''}` : '';
-    }).filter(Boolean).join('\n') || '';
-    const people = `${f.pilgrimCount} ${f.pilgrimCount === 1 ? 'pilgrim' : 'pilgrims'}`;
-    const total = `Total: SAR ${f.prices.total.sar} / £${f.prices.total.gbp}`;
-    const text = [
-      f.packageName && `*${f.packageName}*`,
-      hotelLines,
-      [tail, people, total].filter(Boolean).join('\n'),
-    ].filter(Boolean).join('\n\n');
-    navigator.clipboard.writeText(text)
+    navigator.clipboard.writeText(buildSummaryText(viewFields))
       .then(() => setStatus({ msg: 'Summary copied.' }))
       .catch((e) => setStatus({ msg: `Copy failed: ${e.message}`, err: true }));
   }
