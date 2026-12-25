@@ -1,12 +1,4 @@
-:root {
-  --green: #0b6b4f;
-  --cream: #fbf7ee;
-  --ink: #1a2e2a;
-  --muted: #6a7570;
-  --gold: #c9a24a;
-  --line: #e6dfcd;
-  --dash: #ece7d7;
-}
+/* Theme CSS vars (--green, --gold, --ink, etc.) are injected from src/lib/theme.js. */
 
 * { box-sizing: border-box; }
 
@@ -51,7 +43,7 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
-.header-import:hover { background: #0e8a62; }
+.header-import:hover { background: var(--green-edge); }
 .header-import input { display: none; }
 
 .app-main {
@@ -212,12 +204,12 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
-.row button:hover, .downloads button:hover { background: #0e8a62; }
+.row button:hover, .downloads button:hover { background: var(--green-edge); }
 .downloads { display: flex; gap: 6px; flex-wrap: wrap; }
-.downloads .clear-all { background: #a4341d; color: #fff; margin-left: auto; }
-.downloads .clear-all:hover { background: #c04024; }
+.downloads .clear-all { background: var(--danger); color: #fff; margin-left: auto; }
+.downloads .clear-all:hover { background: var(--danger-hover); }
 .downloads button { background: var(--gold); color: var(--ink); }
-.downloads button:hover { background: #d8b35f; }
+.downloads button:hover { background: var(--gold-hover); }
 
 /* ---------- Toast ---------- */
 @keyframes toast-in {
@@ -243,7 +235,7 @@ body {
   font-size: 13px;
   animation: toast-in 180ms ease-out;
 }
-.toast--err { border-left-color: #a4341d; }
+.toast--err { border-left-color: var(--danger); }
 .toast-icon {
   flex: 0 0 22px;
   height: 22px;
@@ -257,7 +249,7 @@ body {
   justify-content: center;
   font-size: 13px;
 }
-.toast--err .toast-icon { background: #a4341d; }
+.toast--err .toast-icon { background: var(--danger); }
 .toast-msg { flex: 1 1 auto; line-height: 1.35; }
 .toast-x {
   flex: 0 0 auto;
@@ -587,10 +579,10 @@ body {
   font-weight: 700;
   font-size: 12px;
 }
-.tab-compare:hover:not([disabled]) { background: #d8b35f; }
+.tab-compare:hover:not([disabled]) { background: var(--gold-hover); }
 .tab-compare[disabled] { background: #e6dfcd; color: #8a8676; cursor: not-allowed; }
 .tab-compare--on { background: var(--green); color: #fff; }
-.tab-compare--on:hover { background: #0e8a62; }
+.tab-compare--on:hover { background: var(--green-edge); }
 
 /* ---------- Compare table ---------- */
 .cmp { padding: 14px 20px; }
