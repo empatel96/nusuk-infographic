@@ -29,7 +29,8 @@ export default function Controls({
           Grab Nusuk HTML
         </a>
         <span>
-          Drag ↑ to your bookmarks bar. On any Nusuk page, click it, then paste below.
+          Drag ↑ to your bookmarks bar. On any Nusuk page, click it, then paste
+          below.
         </span>
       </div>
       <label>
@@ -52,7 +53,9 @@ export default function Controls({
             <span
               className='hint'
               title='Paste from hajj.nusuk.sa/package/.../booking/rooms/configure/...'
-            >?</span>
+            >
+              ?
+            </span>
           </span>
           <textarea
             value={roomingHtml}
@@ -66,7 +69,9 @@ export default function Controls({
             <span
               className='hint'
               title='Paste from hajj.nusuk.sa/package/.../booking/.../flights/configure'
-            >?</span>
+            >
+              ?
+            </span>
           </span>
           <textarea
             value={flightHtml}
@@ -108,9 +113,11 @@ export default function Controls({
       )}
 
       <hr />
-      <label>
-        <span>Create Backups</span>
-      </label>
+      {hasData && (
+        <label>
+          <span>Create Backups</span>
+        </label>
+      )}
       <div className='downloads'>
         {hasActiveData && (
           <button type='button' onClick={onExportActiveJson}>
@@ -122,11 +129,12 @@ export default function Controls({
             Export all
           </button>
         )}
-        <button type='button' className='clear-all' onClick={onClearAll}>
-          Clear all
-        </button>
+        {hasData && (
+          <button type='button' className='clear-all' onClick={onClearAll}>
+            Clear all
+          </button>
+        )}
       </div>
-
     </div>
   );
 }
