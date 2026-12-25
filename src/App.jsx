@@ -3,7 +3,10 @@ import { toFields, tripRangeFrom } from './lib/parse.js';
 import { recomputePrices } from './lib/recompute.js';
 import { buildSvg, svgToPng, downloadBlob } from './lib/buildSvg.js';
 import { fileStem, buildSummaryText } from './lib/format.js';
-import { STORAGE_KEY, newId, emptyBooking, migrate, loadSaved } from './lib/storage.js';
+import {
+  STORAGE_KEY, emptyBooking, migrate, loadSaved,
+  buildExportPayload, exportAllFilename, mergeImportedBookings,
+} from './lib/storage.js';
 import Controls from './components/Controls.jsx';
 import RoomPanel from './components/RoomPanel.jsx';
 import FlightPanel from './components/FlightPanel.jsx';
@@ -136,47 +139,26 @@ export default function App() {
       .catch((e) => setStatus({ msg: `Copy failed: ${e.message}`, err: true }));
   }
 
+  const asJsonBlob = (text) => new Blob([text], { type: 'application/json' });
+
   function exportAllJson() {
-    const data = { version: 2, bookings, activeId: active.id, fx, fxDate };
-    const today = new Date().toISOString().slice(0, 10);
-    downloadBlob(
-      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-      `hajj-all-${bookings.length}bookings-${today}.json`,
-    );
+    const payload = buildExportPayload({ bookings, activeId: active.id, fx, fxDate });
+    downloadBlob(asJsonBlob(payload), exportAllFilename(bookings.length));
   }
   function exportActiveJson() {
-    const data = { version: 2, bookings: [active], activeId: active.id, fx, fxDate };
-    downloadBlob(
-      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-      `${fileStem(active)}.json`,
-    );
+    const payload = buildExportPayload({ bookings: [active], activeId: active.id, fx, fxDate });
+    downloadBlob(asJsonBlob(payload), `${fileStem(active)}.json`);
   }
 
   async function importJson(file) {
     try {
-      const raw = JSON.parse(await file.text());
-      const data = migrate(raw);
-      const activeIsEmpty = !active.html.trim() && !active.fields;
-      const baseList = activeIsEmpty ? bookings.filter((b) => b.id !== active.id) : bookings;
-      const taken = new Set(baseList.map((b) => b.name));
-      const uniqueName = (name) => {
-        if (!taken.has(name)) { taken.add(name); return name; }
-        for (let i = 2; ; i++) {
-          const n = `${name} (${i})`;
-          if (!taken.has(n)) { taken.add(n); return n; }
-        }
-      };
-      // Fresh ids so they don't collide with existing ones. Unique names too.
-      const incoming = data.bookings.map((b) => ({
-        ...b,
-        id: newId(),
-        name: uniqueName(b.name || b.fields?.packageName || 'Imported'),
-      }));
-      setBookings([...baseList, ...incoming]);
-      setActiveId(incoming[0].id);
+      const data = migrate(JSON.parse(await file.text()));
+      const { bookings: merged, fresh } = mergeImportedBookings(bookings, data.bookings, active);
+      setBookings(merged);
+      setActiveId(fresh[0].id);
       if (data.fx != null) setFx(data.fx);
       setFxDate(data.fxDate || '');
-      setStatus({ msg: `Imported ${incoming.length} booking${incoming.length === 1 ? '' : 's'}.` });
+      setStatus({ msg: `Imported ${fresh.length} booking${fresh.length === 1 ? '' : 's'}.` });
     } catch (e) {
       setStatus({ msg: `Import failed: ${e.message}`, err: true });
     }

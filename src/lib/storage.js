@@ -32,3 +32,33 @@ export const loadSaved = () => {
   try { return migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}); }
   catch { return migrate({}); }
 };
+
+export function buildExportPayload({ bookings, activeId, fx, fxDate }) {
+  return JSON.stringify({ version: 2, bookings, activeId, fx, fxDate }, null, 2);
+}
+
+export function exportAllFilename(count) {
+  const today = new Date().toISOString().slice(0, 10);
+  return `hajj-all-${count}bookings-${today}.json`;
+}
+
+// Merges imported bookings into the existing list with fresh ids and unique names.
+// If the active booking is empty, it gets replaced instead of kept alongside.
+export function mergeImportedBookings(existing, incoming, active) {
+  const activeIsEmpty = !active.html.trim() && !active.fields;
+  const base = activeIsEmpty ? existing.filter((b) => b.id !== active.id) : existing;
+  const taken = new Set(base.map((b) => b.name));
+  const uniqueName = (name) => {
+    if (!taken.has(name)) { taken.add(name); return name; }
+    for (let i = 2; ; i++) {
+      const n = `${name} (${i})`;
+      if (!taken.has(n)) { taken.add(n); return n; }
+    }
+  };
+  const fresh = incoming.map((b) => ({
+    ...b,
+    id: newId(),
+    name: uniqueName(b.name || b.fields?.packageName || 'Imported'),
+  }));
+  return { bookings: [...base, ...fresh], fresh };
+}
