@@ -688,6 +688,14 @@ body {
 .cmp-alt { font-style: italic; opacity: 0.8; }
 .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px 2px; }
 .cmp-scroll .cmp-table { min-width: 640px; }
+.cmp-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.cmp-panel-head .cmp-tl-title { margin: 0; }
+.cmp-csv {
+  flex: 0 0 auto; padding: 6px 12px; font-size: 12px; font-weight: 600;
+  background: #fff; color: var(--green); border: 1px solid var(--green);
+  border-radius: 6px; cursor: pointer;
+}
+.cmp-csv:hover { background: var(--green); color: #fff; }
 
 /* ---------- Help button + modal ---------- */
 .header-help {

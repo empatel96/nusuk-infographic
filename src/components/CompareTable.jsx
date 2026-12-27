@@ -3,7 +3,66 @@ import Preview from './Preview.jsx';
 import Timeline from './Timeline.jsx';
 import { recomputePrices } from '../lib/recompute.js';
 import { nightsBetween, tripDays } from '../lib/parse.js';
-import { tripRangeMs } from '../lib/timeline.js';
+import { tripRangeMs, buildTimeline } from '../lib/timeline.js';
+import { downloadBlob } from '../lib/buildSvg.js';
+
+const CITY_SHORT = { makkah: 'MAK', madinah: 'MED', aziziyah: 'AZZ' };
+function dayCell(d) {
+  if (d.outOfTrip) return '';
+  const city = CITY_SHORT[d.city] || (d.city ? d.city.slice(0, 3).toUpperCase() : '-');
+  if (d.plane === 'arrive') return `> ${city}`;
+  if (d.plane === 'depart') return `${city} <`;
+  return city;
+}
+
+const csvCell = (v) => {
+  const s = v == null ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+function exportCsv(rows, filename) {
+  const slotCount = Math.max(
+    ...rows.map((r) => Math.max(r.view.roomOptions?.length || 0, r.view.hotels?.length || 0)),
+    0,
+  );
+  const header = [
+    'Booking', 'Package', 'Dates', 'Days', 'People',
+    ...Array.from({ length: slotCount }, (_, i) => [`Hotel ${i + 1}`, `Rooms ${i + 1}`]).flat(),
+    'Flights £', 'Total SAR', 'Total £', '£/person',
+  ];
+  const lines = [header.map(csvCell).join(',')];
+  rows.forEach((r) => {
+    const slotCells = [];
+    for (let i = 0; i < slotCount; i++) {
+      slotCells.push(hotelFor(r, i));
+      const rm = roomsFor(r, i);
+      slotCells.push([rm.picked, rm.others && `alt: ${rm.others}`].filter(Boolean).join(' | '));
+    }
+    lines.push([
+      r.name, r.pkg, r.range,
+      tripDays(r.view.outbound, r.view.return_), r.people,
+      ...slotCells,
+      r.view.prices.flights.gbp, r.sar, r.gbp, r.perGbp,
+    ].map(csvCell).join(','));
+  });
+
+  const ranges = rows.map((r) => tripRangeMs(r.view)).filter(Boolean);
+  if (ranges.length) {
+    const startMs = Math.min(...ranges.map((r) => r.startMs));
+    const endMs = Math.max(...ranges.map((r) => r.endMs));
+    const sample = buildTimeline(rows[0].view, startMs, endMs);
+    if (sample) {
+      lines.push('');
+      lines.push(['Timeline', ...sample.days.map((d) => `${d.dayNum} ${d.month}`)].map(csvCell).join(','));
+      rows.forEach((r) => {
+        const tl = buildTimeline(r.view, startMs, endMs);
+        if (!tl) return;
+        lines.push([r.name, ...tl.days.map(dayCell)].map(csvCell).join(','));
+      });
+    }
+  }
+  downloadBlob(new Blob([lines.join('\n')], { type: 'text/csv' }), filename);
+}
 
 function rowFor(b) {
   const f = b.fields;
@@ -74,7 +133,12 @@ function ComparisonPanel({ rows }) {
   };
   return (
     <div className="cmp-panel">
-      <h3 className="cmp-tl-title">Side-by-side ({rows.length})</h3>
+      <div className="cmp-panel-head">
+        <h3 className="cmp-tl-title">Side-by-side ({rows.length})</h3>
+        <button type="button" className="cmp-csv" onClick={() => exportCsv(rows, `compare-${rows.length}.csv`)}>
+          Export selected CSV
+        </button>
+      </div>
       <div className="cmp-scroll">
       <table className="cmp-table cmp-side">
         <thead>
@@ -169,6 +233,12 @@ export default function CompareTable({ bookings }) {
 
   return (
     <div className="cmp">
+      <div className="cmp-panel-head">
+        <h3 className="cmp-tl-title">All bookings ({rows.length})</h3>
+        <button type="button" className="cmp-csv" onClick={() => exportCsv(rows, `bookings-${rows.length}.csv`)}>
+          Export all CSV
+        </button>
+      </div>
       <div className="cmp-scroll">
       <table className="cmp-table">
         <thead>
