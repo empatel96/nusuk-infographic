@@ -24,14 +24,144 @@ function rowFor(b) {
     sar: prices.total.sar,
     gbp: prices.total.gbp,
     perGbp: prices.perPerson.gbp,
+    gbpNum: parseFloat(String(prices.total.gbp).replace(/,/g, '')) || 0,
+    perGbpNum: parseFloat(String(prices.perPerson.gbp).replace(/,/g, '')) || 0,
     view: { ...f, prices },
   };
 }
 
+function fmtDelta(n) {
+  if (!n) return '—';
+  const sign = n > 0 ? '+' : '−';
+  return `${sign}£${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+}
+
+function hotelFor(r, slotIdx) {
+  const opt = r.view.roomOptions?.[slotIdx];
+  if (opt?.hotel) return opt.hotel;
+  return r.view.hotels?.[slotIdx]?.hotel || '—';
+}
+
+function roomsFor(r, slotIdx) {
+  const opt = r.view.roomOptions?.[slotIdx];
+  if (!opt) return { picked: '—', others: '' };
+  const picked = opt.rooms.filter((rm) => rm.qty > 0);
+  const others = opt.rooms.filter((rm) => rm.qty === 0 && rm.available);
+  return {
+    picked: picked.length ? picked.map((rm) => `${rm.qty}× ${rm.type} £${rm.priceGbp}`).join(', ') : '—',
+    others: others.map((rm) => `${rm.type} £${rm.priceGbp}`).join(' · '),
+  };
+}
+
+function ComparisonPanel({ rows }) {
+  const minGbp = Math.min(...rows.map((r) => r.gbpNum));
+  const minPer = Math.min(...rows.map((r) => r.perGbpNum));
+  const ranges = rows.map((r) => tripRangeMs(r.view)).filter(Boolean);
+  const startMs = ranges.length ? Math.min(...ranges.map((r) => r.startMs)) : null;
+  const endMs = ranges.length ? Math.max(...ranges.map((r) => r.endMs)) : null;
+  const slotCount = Math.max(
+    ...rows.map((r) => Math.max(r.view.roomOptions?.length || 0, r.view.hotels?.length || 0)),
+    0,
+  );
+  const slotLabel = (i) => {
+    for (const r of rows) {
+      const lbl = r.view.roomOptions?.[i]?.label;
+      if (lbl) return /^(.+?)\s+(\d+)$/.test(lbl)
+        ? lbl.replace(/^(.+?)\s+(\d+)$/, '$1 Hotel $2')
+        : `${lbl} Hotel`;
+    }
+    return `Hotel ${i + 1}`;
+  };
+  return (
+    <div className="cmp-panel">
+      <h3 className="cmp-tl-title">Side-by-side ({rows.length})</h3>
+      <div className="cmp-scroll">
+      <table className="cmp-table cmp-side">
+        <thead>
+          <tr>
+            <th>Field</th>
+            {rows.map((r) => <th key={r.id}>{r.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Package</td>{rows.map((r) => <td key={r.id}>{r.pkg || '—'}</td>)}</tr>
+          <tr><td>Dates</td>{rows.map((r) => <td key={r.id}>{r.range || '—'}</td>)}</tr>
+          <tr><td>Days</td>{rows.map((r) => <td key={r.id}>{tripDays(r.view.outbound, r.view.return_)}</td>)}</tr>
+          <tr><td>People</td>{rows.map((r) => <td key={r.id}>{r.people}</td>)}</tr>
+          {Array.from({ length: slotCount }, (_, i) => (
+            <tr key={i}>
+              <td>{slotLabel(i)}</td>
+              {rows.map((r) => {
+                const rm = roomsFor(r, i);
+                return (
+                  <td key={r.id}>
+                    <div>{hotelFor(r, i)}</div>
+                    <div className="cmp-sub">{rm.picked}</div>
+                    {rm.others && <div className="cmp-sub cmp-alt">Alt: {rm.others}</div>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+          <tr>
+            <td>Flights</td>
+            {rows.map((r) => <td key={r.id} className="num">£{r.view.prices.flights.gbp}</td>)}
+          </tr>
+          <tr>
+            <td>Total SAR</td>
+            {rows.map((r) => <td key={r.id} className="num">{r.sar}</td>)}
+          </tr>
+          <tr>
+            <td>Total £</td>
+            {rows.map((r) => (
+              <td key={r.id} className={`num ${r.gbpNum === minGbp ? 'cmp-best' : ''}`}>
+                £{r.gbp}
+                {r.gbpNum !== minGbp && <span className="cmp-diff"> {fmtDelta(r.gbpNum - minGbp)}</span>}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td>£/person</td>
+            {rows.map((r) => (
+              <td key={r.id} className={`num ${r.perGbpNum === minPer ? 'cmp-best' : ''}`}>
+                £{r.perGbp}
+                {r.perGbpNum !== minPer && <span className="cmp-diff"> {fmtDelta(r.perGbpNum - minPer)}</span>}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      {startMs != null && (
+        <div className="cmp-tl cmp-tl--panel">
+          <h3 className="cmp-tl-title">Timelines</h3>
+          {rows.map((r) => (
+            <div key={`sel-tl-${r.id}`} className="cmp-tl-row">
+              <div className="cmp-tl-name">
+                {r.name}
+                <span className="cmp-tl-days"> · {tripDays(r.view.outbound, r.view.return_)} days</span>
+              </div>
+              <Timeline fields={r.view} rangeStart={startMs} rangeEnd={endMs} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CompareTable({ bookings }) {
   const [openId, setOpenId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
   const rows = bookings.map(rowFor).filter(Boolean);
   if (rows.length === 0) return <p className="empty">No bookings generated yet.</p>;
+
+  const toggleSelect = (id) => setSelectedIds((s) => {
+    const next = new Set(s);
+    next.has(id) ? next.delete(id) : next.add(id);
+    return next;
+  });
+  const selectedRows = rows.filter((r) => selectedIds.has(r.id));
 
   const ranges = rows.map((r) => tripRangeMs(r.view)).filter(Boolean);
   const sharedStart = ranges.length ? Math.min(...ranges.map((r) => r.startMs)) : null;
@@ -39,9 +169,11 @@ export default function CompareTable({ bookings }) {
 
   return (
     <div className="cmp">
+      <div className="cmp-scroll">
       <table className="cmp-table">
         <thead>
           <tr>
+            <th aria-label="Select" />
             <th>Booking</th>
             <th>Package</th>
             <th>Dates</th>
@@ -60,6 +192,14 @@ export default function CompareTable({ bookings }) {
                 className={`cmp-row ${openId === r.id ? 'cmp-row--on' : ''}`}
                 onClick={() => setOpenId(openId === r.id ? null : r.id)}
               >
+                <td onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(r.id)}
+                    onChange={() => toggleSelect(r.id)}
+                    aria-label={`Compare ${r.name}`}
+                  />
+                </td>
                 <td><strong>{r.name}</strong></td>
                 <td>{r.pkg}</td>
                 <td>{r.range}</td>
@@ -72,7 +212,7 @@ export default function CompareTable({ bookings }) {
               </tr>
               {openId === r.id && (
                 <tr className="cmp-pv-row">
-                  <td colSpan={9}>
+                  <td colSpan={10}>
                     <div className="cmp-pv">
                       <Preview fields={r.view} />
                     </div>
@@ -83,9 +223,14 @@ export default function CompareTable({ bookings }) {
           ))}
         </tbody>
       </table>
-      <p className="cmp-hint">Click a row to open its full preview.</p>
+      </div>
+      <p className="cmp-hint">
+        Click a row to open its preview. Tick two or more to compare side-by-side.
+      </p>
 
-      {rows.length > 1 && sharedStart != null && (() => {
+      {selectedRows.length >= 2 && <ComparisonPanel rows={selectedRows} />}
+
+      {selectedRows.length < 2 && rows.length > 1 && sharedStart != null && (() => {
         const groups = new Map();
         rows.forEach((r) => {
           const key = r.pkg || r.name;
@@ -93,12 +238,12 @@ export default function CompareTable({ bookings }) {
         });
         return (
           <div className="cmp-tl">
-            <h3 className="cmp-tl-title">Timelines (aligned by date)</h3>
+            <h3 className="cmp-tl-title">Timelines (by date)</h3>
             {Array.from(groups.entries()).map(([pkg, r]) => (
               <div key={`tl-${r.id}`} className="cmp-tl-row">
                 <div className="cmp-tl-name">
                   {pkg}
-                  <span className="cmp-tl-days"> · {tripDays(r.view.outbound, r.view.return_)} days</span>
+                  <span className="cmp-tl-days"> · {tripDays(r.view.outbound, r.view.return_) } days</span>
                 </div>
                 <Timeline fields={r.view} rangeStart={sharedStart} rangeEnd={sharedEnd} />
               </div>
