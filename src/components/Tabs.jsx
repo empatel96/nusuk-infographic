@@ -2,7 +2,8 @@ import { useState } from 'react';
 
 export default function Tabs({
   bookings, activeId, view,
-  onSelect, onAdd, onRemove, onRename, onToggleCompare,
+  onSelect, onAdd, onRemove, onRename, onDuplicate, onToggleCompare,
+  canDuplicate,
 }) {
   const [editingId, setEditingId] = useState(null);
   return (
@@ -44,6 +45,20 @@ export default function Tabs({
           );
         })}
         <button type="button" className="tab-add" onClick={onAdd} title="New booking">+</button>
+        {canDuplicate && (
+          <button
+            type="button"
+            className="tab-dup"
+            onClick={onDuplicate}
+            title="Make a copy of the current booking"
+          >
+            <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 6h8v10H6zM4 4h8v2M4 4v10h2" />
+            </svg>
+            Duplicate
+          </button>
+        )}
       </div>
       <button
         type="button"

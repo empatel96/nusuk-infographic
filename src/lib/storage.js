@@ -70,11 +70,47 @@ export const loadSaved = () => {
 // Drops the original pasted HTML when the booking is already parsed into fields.
 // That HTML is only needed to re-run parsing; once fields exist, it's dead weight
 // and shrinks exports ~70x — big enough to fit in a chat message instead of a file.
-export function buildExportPayload({ bookings, activeId, fx, fxDate }) {
+function slimPayload({ bookings, activeId, fx, fxDate }) {
   const slim = bookings.map((b) =>
     b.fields ? { ...b, html: '', roomingHtml: '', flightHtml: '' } : b
   );
-  return JSON.stringify({ version: SCHEMA_VERSION, bookings: slim, activeId, fx, fxDate }, null, 2);
+  return { version: SCHEMA_VERSION, bookings: slim, activeId, fx, fxDate };
+}
+
+export function buildExportPayload(opts) {
+  return JSON.stringify(slimPayload(opts), null, 2);
+}
+
+// Share-link helpers: gzip the slim payload and base64url-encode it so the whole
+// state fits in a URL hash fragment. A 7-booking payload (~65KB JSON) lands around
+// ~7KB encoded — well within what browsers accept in a hash.
+async function gzip(str) {
+  const stream = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function gunzip(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).text();
+}
+function toB64Url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromB64Url(str) {
+  const pad = '='.repeat((4 - (str.length % 4)) % 4);
+  const b64 = (str + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+export async function encodeShare(opts) {
+  return toB64Url(await gzip(JSON.stringify(slimPayload(opts))));
+}
+export async function decodeShare(str) {
+  return JSON.parse(await gunzip(fromB64Url(str)));
 }
 
 export function exportAllFilename(count) {

@@ -133,6 +133,9 @@ export default function HelpModal({ open, onClose }) {
               <b>Import Data</b> (top right) loads a saved file back in.
             </li>
             <li>
+              <b>Copy share link</b> gives you a short link that opens the same setup on another device or for someone else.
+            </li>
+            <li>
               <b>Clear all</b> wipes everything and starts fresh.
             </li>
           </ol>

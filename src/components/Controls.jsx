@@ -1,5 +1,25 @@
 const BOOKMARKLET = `javascript:(async()=>{try{document.querySelectorAll('.loading-overlay.d-flex').forEach(el=>el.remove());await navigator.clipboard.writeText(document.documentElement.outerHTML);alert('Nusuk HTML copied — paste into the app');}catch(e){alert('Copy failed: '+e.message);}})();`;
 
+const ICON_PATHS = {
+  image: 'M3 5h14v10H3zM3 12l4-4 4 4 3-3 3 3v2H3zM12 7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z',
+  text: 'M4 5h12M4 9h12M4 13h8',
+  code: 'M7 6L3 10l4 4M13 6l4 4-4 4',
+  copy: 'M6 6h8v10H6zM4 4h8v2M4 4v10h2',
+  link: 'M8 12a3 3 0 0 1 0-4l2-2a3 3 0 0 1 4 4l-1 1M12 8a3 3 0 0 1 0 4l-2 2a3 3 0 0 1-4-4l1-1',
+  save: 'M4 4h10l2 2v10H4zM7 4v4h6V4M7 12h6v4H7z',
+  share: 'M5 10v6h10v-6M10 3v10M6 7l4-4 4 4',
+  trash: 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10',
+};
+
+function Icon({ name }) {
+  return (
+    <svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor'
+      strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+      <path d={ICON_PATHS[name]} />
+    </svg>
+  );
+}
+
 export default function Controls({
   html,
   setHtml,
@@ -16,9 +36,11 @@ export default function Controls({
   onDownloadSvg,
   showSvg,
   onCopySummary,
+  onCopyAllSummaries,
+  multiBookingCount,
   onExportAllJson,
   onExportActiveJson,
-  onDuplicate,
+  onCopyShareLink,
   onClearAll,
   hasActiveData,
   hasData,
@@ -98,47 +120,59 @@ export default function Controls({
       </div>
 
       {canDownload && (
-        <div className='downloads'>
-          {showSvg && (
-            <button type='button' onClick={onDownloadSvg}>
-              Download SVG
+        <section className='btn-group'>
+          <h4 className='btn-group-title'>Share this booking</h4>
+          <div className='btn-row'>
+            <button type='button' className='btn btn-primary' onClick={onDownloadPng}>
+              <Icon name='image' /> Download image
             </button>
-          )}
-          <button type='button' onClick={onDownloadPng}>
-            Download Image
-          </button>
-          <button type='button' onClick={onCopySummary}>
-            Copy text summary
-          </button>
-          <button type='button' onClick={onDuplicate}>
-            Duplicate booking
-          </button>
-        </div>
+            <button type='button' className='btn btn-secondary' onClick={onCopySummary}>
+              <Icon name='text' /> Copy text summary
+            </button>
+            {multiBookingCount > 1 && (
+              <button type='button' className='btn btn-secondary' onClick={onCopyAllSummaries}
+                title='Copy text summaries for every booking as one block'>
+                <Icon name='text' /> Copy all summaries ({multiBookingCount})
+              </button>
+            )}
+            {showSvg && (
+              <button type='button' className='btn btn-secondary' onClick={onDownloadSvg}>
+                <Icon name='code' /> Download SVG
+              </button>
+            )}
+          </div>
+        </section>
       )}
 
-      <hr />
       {hasData && (
-        <label>
-          <span>Create Backups</span>
-        </label>
+        <section className='btn-group'>
+          <h4 className='btn-group-title'>Save or send to another device</h4>
+          <div className='btn-row'>
+            <button type='button' className='btn btn-primary' onClick={onCopyShareLink}
+              title='Copy a short link that opens this setup on another device'>
+              <Icon name='link' /> Copy share link
+            </button>
+            {hasActiveData && (
+              <button type='button' className='btn btn-secondary' onClick={onExportActiveJson}>
+                <Icon name='save' /> Export this booking
+              </button>
+            )}
+            <button type='button' className='btn btn-secondary' onClick={onExportAllJson}>
+              <Icon name='share' /> Export all
+            </button>
+          </div>
+        </section>
       )}
-      <div className='downloads'>
-        {hasActiveData && (
-          <button type='button' onClick={onExportActiveJson}>
-            Export this booking
-          </button>
-        )}
-        {hasData && (
-          <button type='button' onClick={onExportAllJson}>
-            Export all
-          </button>
-        )}
-        {hasData && (
-          <button type='button' className='clear-all' onClick={onClearAll}>
-            Clear all
-          </button>
-        )}
-      </div>
+
+      {hasData && (
+        <section className='btn-group'>
+          <div className='btn-row'>
+            <button type='button' className='btn btn-danger' onClick={onClearAll}>
+              <Icon name='trash' /> Clear all
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

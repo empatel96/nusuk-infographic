@@ -194,7 +194,7 @@ body {
   font-size: 13px;
   background: #fff;
 }
-.row button, .downloads button {
+.row button {
   padding: 8px 14px;
   border: 0;
   border-radius: 6px;
@@ -204,12 +204,37 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
-.row button:hover, .downloads button:hover { background: var(--green-edge); }
-.downloads { display: flex; gap: 6px; flex-wrap: wrap; }
-.downloads .clear-all { background: var(--danger); color: #fff; margin-left: auto; }
-.downloads .clear-all:hover { background: var(--danger-hover); }
-.downloads button { background: var(--gold); color: var(--ink); }
-.downloads button:hover { background: var(--gold-hover); }
+.row button:hover { background: var(--green-edge); }
+
+.btn-group { margin-top: 4px; }
+.btn-group-title {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+}
+.btn svg { flex: 0 0 auto; }
+.btn-primary { background: var(--green); color: #fff; }
+.btn-primary:hover { background: var(--green-edge); }
+.btn-secondary { background: var(--gold); color: var(--ink); }
+.btn-secondary:hover { background: var(--gold-hover); }
+.btn-danger { background: var(--danger); color: #fff; margin-left: auto; }
+.btn-danger:hover { background: var(--danger-hover); }
 
 /* ---------- Toast ---------- */
 @keyframes toast-in {
@@ -644,6 +669,20 @@ body {
   font-weight: 700;
 }
 .tab-add:hover { color: var(--green); border-color: var(--green); }
+.tab-dup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tab-dup:hover { background: var(--gold-hover); }
 .tab-compare {
   flex: 0 0 auto;
   padding: 5px 12px;

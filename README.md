@@ -1,3 +1,5 @@
+[![Netlify Status](https://api.netlify.com/api/v1/badges/52fef03c-778b-4872-963d-d4effff9a37b/deploy-status)](https://app.netlify.com/projects/nusuk-package-previewer/deploys)
+
 # Nusuk Hajj → Infographic
 
 Paste HTML from a Nusuk Hajj booking, get a shareable infographic (PNG) and a text summary.

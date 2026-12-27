@@ -7,6 +7,7 @@ import { fileStem, buildSummaryText } from './lib/format.js';
 import {
   STORAGE_KEY, SCHEMA_VERSION, emptyBooking, migrate, loadSaved,
   buildExportPayload, exportAllFilename, mergeImportedBookings, newId,
+  encodeShare, decodeShare,
 } from './lib/storage.js';
 import Controls from './components/Controls.jsx';
 import RoomPanel from './components/RoomPanel.jsx';
@@ -45,6 +46,15 @@ export default function App() {
       version: SCHEMA_VERSION, bookings, activeId, fx, fxDate,
     }));
   }, [bookings, activeId, fx, fxDate]);
+
+  useEffect(() => {
+    const m = location.hash.match(/#d=([^&]+)/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    decodeShare(m[1])
+      .then((data) => setPendingImport(migrate(data)))
+      .catch((e) => setStatus({ msg: `Shared link invalid: ${e.message}`, err: true }));
+  }, []);
 
   useEffect(() => {
     fetch('https://api.frankfurter.dev/v2/rate/sar/gbp')
@@ -144,6 +154,17 @@ export default function App() {
       .catch((e) => setStatus({ msg: `Copy failed: ${e.message}`, err: true }));
   }
 
+  function copyAllSummaries() {
+    const parts = bookings
+      .filter((b) => b.fields)
+      .map((b) => buildSummaryText({ ...b.fields, prices: recomputePrices(b.fields) }));
+    if (!parts.length) return;
+    const text = parts.join('\n\n──────────\n\n');
+    navigator.clipboard.writeText(text)
+      .then(() => setStatus({ msg: `Copied ${parts.length} summaries.` }))
+      .catch((e) => setStatus({ msg: `Copy failed: ${e.message}`, err: true }));
+  }
+
   const asJsonBlob = (text) => new Blob([text], { type: 'application/json' });
 
   function exportAllJson() {
@@ -153,6 +174,25 @@ export default function App() {
   function exportActiveJson() {
     const payload = buildExportPayload({ bookings: [active], activeId: active.id, fx, fxDate });
     downloadBlob(asJsonBlob(payload), `${fileStem(active)}.json`);
+  }
+
+  async function copyShareLink() {
+    try {
+      const encoded = await encodeShare({ bookings, activeId: active.id, fx, fxDate });
+      let url;
+      try {
+        const res = await fetch('/api/share', { method: 'POST', body: encoded });
+        if (!res.ok) throw new Error(`backend ${res.status}`);
+        const { id } = await res.json();
+        url = `${location.origin}/s/${id}`;
+      } catch {
+        url = `${location.origin}${location.pathname}#d=${encoded}`;
+      }
+      await navigator.clipboard.writeText(url);
+      setStatus({ msg: `Share link copied. Paste it anywhere.` });
+    } catch (e) {
+      setStatus({ msg: `Share link failed: ${e.message}`, err: true });
+    }
   }
 
   async function importJson(file) {
@@ -261,9 +301,11 @@ export default function App() {
             onDownloadSvg={downloadSvg}
             showSvg={SHOW_SVG_DOWNLOAD}
             onCopySummary={copySummary}
+            onCopyAllSummaries={copyAllSummaries}
+            multiBookingCount={bookings.filter((b) => b.fields).length}
             onExportAllJson={exportAllJson}
             onExportActiveJson={exportActiveJson}
-            onDuplicate={duplicateBooking}
+            onCopyShareLink={copyShareLink}
             onClearAll={clearAll}
             hasActiveData={!!active.fields}
             hasData={bookings.some((b) => b.fields)}
@@ -289,6 +331,8 @@ export default function App() {
             onAdd={addBooking}
             onRemove={removeBooking}
             onRename={renameBooking}
+            onDuplicate={duplicateBooking}
+            canDuplicate={!!active.fields}
             onToggleCompare={toggleCompare}
           />
           {view === 'compare'
