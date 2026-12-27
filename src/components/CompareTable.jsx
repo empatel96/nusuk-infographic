@@ -216,20 +216,28 @@ function ComparisonPanel({ rows }) {
         </tbody>
       </table>
       </div>
-      {startMs != null && (
-        <div className="cmp-tl cmp-tl--panel">
-          <h3 className="cmp-tl-title">Timelines</h3>
-          {rows.map((r) => (
-            <div key={`sel-tl-${r.id}`} className="cmp-tl-row">
-              <div className="cmp-tl-name">
-                {r.name}
-                <span className="cmp-tl-days"> · {tripDays(r.view.outbound, r.view.return_)} days</span>
+      {startMs != null && (() => {
+        const groups = new Map();
+        rows.forEach((r) => {
+          const key = r.pkg || r.name;
+          if (!groups.has(key)) groups.set(key, r);
+        });
+        return (
+          <div className="cmp-tl cmp-tl--panel">
+            <h3 className="cmp-tl-title">Timelines</h3>
+            {Array.from(groups.values()).map((r) => (
+              <div key={`sel-tl-${r.id}`} className="cmp-tl-row">
+                <div className="cmp-tl-name">
+                  {r.name}
+                  {r.pkg && r.pkg !== r.name && <span className="cmp-tl-days"> · {r.pkg}</span>}
+                  <span className="cmp-tl-days"> · {tripDays(r.view.outbound, r.view.return_)} days</span>
+                </div>
+                <Timeline fields={r.view} rangeStart={startMs} rangeEnd={endMs} />
               </div>
-              <Timeline fields={r.view} rangeStart={startMs} rangeEnd={endMs} />
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 }

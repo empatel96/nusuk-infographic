@@ -77,7 +77,7 @@ const CITY_DAY_FILL = {
 };
 
 export function timelineBlock(f, yStart, p, opts = {}) {
-  const { title = '🗓  Trip Timeline', rangeStartMs, rangeEndMs } = opts;
+  const { title = '🗓  Trip Timeline', rangeStartMs, rangeEndMs, rightMeta = '' } = opts;
   const tl = buildTimeline(f, rangeStartMs, rangeEndMs);
   if (!tl) return { svg: '', height: 0 };
 
@@ -137,6 +137,7 @@ export function timelineBlock(f, yStart, p, opts = {}) {
     svg: `
       <g transform="translate(0,${yStart})">
         <text x="60" y="30" class="section">${title}</text>
+        ${rightMeta ? `<text x="840" y="30" font-size="14" font-weight="700" fill="${p.primary}" text-anchor="end">${rightMeta}</text>` : ''}
         <line x1="60" y1="42" x2="840" y2="42" stroke="${p.primary}" stroke-width="1.5" opacity="0.2"/>
         ${bandsSvg}
         ${daysSvg}

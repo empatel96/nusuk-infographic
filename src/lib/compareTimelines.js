@@ -84,7 +84,7 @@ export function buildCompareSvg(items, paletteOverride) {
       return_: { date: isoToDmy(item.endDate) },
       hotels: item.hotels || defaultHotels(startMs, endMs, item.shifting !== false, item.startsIn || 'madinah'),
     };
-    const b = timelineBlock(f, y, p, { title: item.title, rangeStartMs, rangeEndMs });
+    const b = timelineBlock(f, y, p, { title: item.title, rangeStartMs, rangeEndMs, rightMeta: item.rightMeta || '' });
     blocks.push(b.svg);
     y += b.height + rowGap;
   }
