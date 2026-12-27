@@ -79,7 +79,7 @@ export default function App() {
         setStatus({ msg: 'Could not find flights or hotels — is this the right page?', err: true });
         return;
       }
-      patchActive({ fields: f });
+      patchActive({ fields: f, html: '', roomingHtml: '', flightHtml: '' });
       const base = `Rendered. ${f.pilgrimCount} ${f.pilgrimCount === 1 ? 'person' : 'people'}, ${f.hotels.length} hotels${f.roomOptions ? `, ${f.roomOptions.length} room sets` : ''}${f.flightOptions ? `, ${f.flightOptions.length} flight options` : ''}.`;
       const warn = await verifyAgainstCatalog(f).catch(() => null);
       setStatus({ msg: warn ? `${base} ⚠ ${warn}` : base, err: false });

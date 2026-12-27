@@ -67,8 +67,14 @@ export const loadSaved = () => {
   catch { return migrate({}); }
 };
 
+// Drops the original pasted HTML when the booking is already parsed into fields.
+// That HTML is only needed to re-run parsing; once fields exist, it's dead weight
+// and shrinks exports ~70x — big enough to fit in a chat message instead of a file.
 export function buildExportPayload({ bookings, activeId, fx, fxDate }) {
-  return JSON.stringify({ version: SCHEMA_VERSION, bookings, activeId, fx, fxDate }, null, 2);
+  const slim = bookings.map((b) =>
+    b.fields ? { ...b, html: '', roomingHtml: '', flightHtml: '' } : b
+  );
+  return JSON.stringify({ version: SCHEMA_VERSION, bookings: slim, activeId, fx, fxDate }, null, 2);
 }
 
 export function exportAllFilename(count) {
