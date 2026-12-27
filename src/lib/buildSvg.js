@@ -1,5 +1,6 @@
-import { defaultPalette } from './theme';
+import { defaultPalette } from './theme.js';
 import { tripDays } from './parse.js';
+import { buildTimeline } from './timeline.js';
 
 export { defaultPalette };
 
@@ -64,6 +65,86 @@ function roomChip({ x, y, type, available, priceSar, priceGbp, selected }, p) {
     </g>`;
 }
 
+const CITY_BAND_FILL = {
+  madinah: '#9ebd8a',
+  aziziyah: '#b8a07a',
+  makkah: '#d7cfbf',
+};
+const CITY_DAY_FILL = {
+  madinah: '#e6efdd',
+  aziziyah: '#efe3c9',
+  makkah: '#faf6ec',
+};
+
+export function timelineBlock(f, yStart, p, opts = {}) {
+  const { title = '🗓  Trip Timeline', rangeStartMs, rangeEndMs } = opts;
+  const tl = buildTimeline(f, rangeStartMs, rangeEndMs);
+  if (!tl) return { svg: '', height: 0 };
+
+  const padX = 60;
+  const usableW = WIDTH - padX * 2;
+  const gap = 2;
+  const colW = (usableW - gap * (tl.days.length - 1)) / tl.days.length;
+  const titleH = 42;
+  const bandH = 26;
+  const dayH = 108;
+  const totalH = titleH + bandH + 4 + dayH + 10;
+
+  const bandsSvg = tl.bands.map((b) => {
+    const x = padX + (b.startCol - 1) * (colW + gap);
+    const w = b.span * colW + (b.span - 1) * gap;
+    const fill = CITY_BAND_FILL[b.city] || '#e6dfcd';
+    const textFill = b.city === 'aziziyah' ? '#ffffff' : p.ink;
+    return `
+      <g transform="translate(${x},${titleH})">
+        <path d="M0,4 Q0,0 4,0 L${w - 4},0 Q${w},0 ${w},4 L${w},${bandH} L0,${bandH} Z" fill="${fill}"/>
+        <text x="${w / 2}" y="${bandH - 8}" font-size="13" font-weight="800" fill="${textFill}" text-anchor="middle" letter-spacing="2">${(b.cityName || '').toUpperCase()}</text>
+      </g>`;
+  }).join('');
+
+  const daysSvg = tl.days.map((d, i) => {
+    const x = padX + i * (colW + gap);
+    const yDay = titleH + bandH + 4;
+    const fill = CITY_DAY_FILL[d.city] || '#f1efe9';
+    const txtMuted = d.city ? p.muted : p.muted;
+    const txtInk = d.city ? p.ink : p.muted;
+
+    let bottom = '';
+    if (d.ritual) {
+      const rW = Math.min(18, colW - 10);
+      const rX = (colW - rW) / 2;
+      const rY = 54;
+      const rH = dayH - rY - 8;
+      bottom = `
+        <rect x="${rX}" y="${rY}" width="${rW}" height="${rH}" rx="3" fill="#b8a07a"/>
+        <text x="${colW / 2}" y="${rY + rH / 2 + 4}" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1" transform="rotate(-90, ${colW / 2}, ${rY + rH / 2 + 4})">${d.ritual.toUpperCase()}</text>`;
+    } else if (d.plane) {
+      const glyph = d.plane === 'arrive' ? '🛬' : '🛫';
+      bottom = `<text x="${colW / 2}" y="${dayH - 14}" font-size="24" text-anchor="middle">${glyph}</text>`;
+    }
+
+    return `
+      <g transform="translate(${x},${yDay})">
+        <path d="M0,0 L${colW},0 L${colW},${dayH - 4} Q${colW},${dayH} ${colW - 4},${dayH} L4,${dayH} Q0,${dayH} 0,${dayH - 4} Z" fill="${fill}"/>
+        <text x="${colW / 2}" y="16" font-size="11" font-weight="800" fill="${txtMuted}" text-anchor="middle" letter-spacing="0.5">${d.weekday}</text>
+        <text x="${colW / 2}" y="38" font-size="20" font-weight="800" fill="${txtInk}" text-anchor="middle">${d.dayNum}</text>
+        <text x="${colW / 2}" y="52" font-size="10" font-weight="700" fill="${txtMuted}" text-anchor="middle" letter-spacing="0.5">${d.month}</text>
+        ${bottom}
+      </g>`;
+  }).join('');
+
+  return {
+    svg: `
+      <g transform="translate(0,${yStart})">
+        <text x="60" y="30" class="section">${title}</text>
+        <line x1="60" y1="42" x2="840" y2="42" stroke="${p.primary}" stroke-width="1.5" opacity="0.2"/>
+        ${bandsSvg}
+        ${daysSvg}
+      </g>`,
+    height: totalH,
+  };
+}
+
 function roomOptionsBlock(options, yStart, p) {
   const headerH = 50;
   const rowH = 102;
@@ -94,7 +175,11 @@ function roomOptionsBlock(options, yStart, p) {
 
 export function buildSvg(f, paletteOverride) {
   const p = { ...defaultPalette, ...(paletteOverride || {}) };
-  const flightsSectionY = 230;
+
+  const timelineY = 220;
+  const timeline = timelineBlock(f, timelineY, p);
+
+  const flightsSectionY = timelineY + timeline.height + (timeline.height ? 20 : 10);
   const outboundH = f.outbound.layover ? 140 : 120;
   const returnY = 60 + outboundH + 20;
   const flightsBlockEnd = flightsSectionY + 60 + outboundH + 20 + (f.return_.layover ? 140 : 120) + 40;
@@ -168,6 +253,8 @@ export function buildSvg(f, paletteOverride) {
     <rect x="0" y="0" width="140" height="42" rx="21" fill="${p.accent}"/>
     <text x="24" y="27" font-size="16" font-weight="800" fill="${p.priceChipText}">${tripDays(f.outbound, f.return_)} DAYS</text>
   </g>` : ''}
+
+  ${timeline.svg}
 
   <g transform="translate(0,${flightsSectionY})">
     <text x="60" y="30" class="section">✈  Flights</text>

@@ -18,6 +18,7 @@ export default function Controls({
   onCopySummary,
   onExportAllJson,
   onExportActiveJson,
+  onDuplicate,
   onClearAll,
   hasActiveData,
   hasData,
@@ -108,6 +109,9 @@ export default function Controls({
           </button>
           <button type='button' onClick={onCopySummary}>
             Copy text summary
+          </button>
+          <button type='button' onClick={onDuplicate}>
+            Duplicate booking
           </button>
         </div>
       )}

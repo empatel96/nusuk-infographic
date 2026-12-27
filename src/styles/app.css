@@ -454,6 +454,69 @@ body {
 .pv-ro-rooms .price small { font-weight: 500; color: var(--muted); font-size: 11px; }
 .pv-ro-rooms .na { font-size: 11px; color: var(--muted); font-style: italic; }
 
+.pv-tl-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 2px; }
+.pv-tl-grid {
+  display: grid;
+  column-gap: 2px;
+  row-gap: 3px;
+  align-items: stretch;
+}
+.pv-tl-band {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  padding: 5px 4px;
+  color: var(--ink);
+  border-radius: 4px 4px 0 0;
+  text-transform: uppercase;
+  background: var(--dash);
+}
+.pv-tl-band.c-madinah  { background: #9ebd8a; }
+.pv-tl-band.c-aziziyah { background: #b8a07a; color: #fff; }
+.pv-tl-band.c-makkah   { background: #d7cfbf; }
+
+.pv-tl-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 1px 6px;
+  border-radius: 0 0 4px 4px;
+  background: #faf6ec;
+  min-width: 0;
+  min-height: 78px;
+}
+.pv-tl-day.c-madinah  { background: #e6efdd; }
+.pv-tl-day.c-aziziyah { background: #efe3c9; }
+.pv-tl-day.c-none { background: #f1efe9; color: var(--muted); }
+.pv-tl-day.out { background: transparent; opacity: 0.18; }
+
+.cmp-tl { margin-top: 24px; }
+.cmp-tl-title { font-size: 14px; margin: 0 0 10px; }
+.cmp-tl-row { margin-bottom: 14px; }
+.cmp-tl-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+.cmp-tl-days { font-weight: 500; color: var(--muted); }
+.cmp-tl .pv-section { padding: 0; margin: 0; background: none; border: none; box-shadow: none; }
+.cmp-tl .pv-section-title { display: none; }
+.pv-tl-day .w { font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; }
+.pv-tl-day .d { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.1; margin-top: 1px; }
+.pv-tl-day .m { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; }
+.pv-tl-day .r {
+  margin-top: 4px;
+  background: #b8a07a;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 3px 1px;
+  border-radius: 3px;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.8px;
+  text-transform: capitalize;
+  min-height: 34px;
+}
+.pv-tl-day .p { margin-top: 3px; font-size: 14px; line-height: 1; }
+
 .pv-pr-section { padding-bottom: 18px; }
 
 .pv-pr-headline {

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toFields, tripRangeFrom } from './lib/parse.js';
 import { recomputePrices } from './lib/recompute.js';
+import { verifyAgainstCatalog } from './lib/verify.js';
 import { buildSvg, svgToPng, downloadBlob } from './lib/buildSvg.js';
 import { fileStem, buildSummaryText } from './lib/format.js';
 import {
-  STORAGE_KEY, emptyBooking, migrate, loadSaved,
-  buildExportPayload, exportAllFilename, mergeImportedBookings,
+  STORAGE_KEY, SCHEMA_VERSION, emptyBooking, migrate, loadSaved,
+  buildExportPayload, exportAllFilename, mergeImportedBookings, newId,
 } from './lib/storage.js';
 import Controls from './components/Controls.jsx';
 import RoomPanel from './components/RoomPanel.jsx';
@@ -39,7 +40,7 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      version: 2, bookings, activeId, fx, fxDate,
+      version: SCHEMA_VERSION, bookings, activeId, fx, fxDate,
     }));
   }, [bookings, activeId, fx, fxDate]);
 
@@ -64,7 +65,7 @@ export default function App() {
     [active.fields, prices]
   );
 
-  function onGenerate() {
+  async function onGenerate() {
     if (!active.html.trim()) { setStatus({ msg: 'Paste the booking page HTML first.', err: true }); return; }
     try {
       const parser = new DOMParser();
@@ -77,7 +78,9 @@ export default function App() {
         return;
       }
       patchActive({ fields: f });
-      setStatus({ msg: `Rendered. ${f.pilgrimCount} ${f.pilgrimCount === 1 ? 'person' : 'people'}, ${f.hotels.length} hotels${f.roomOptions ? `, ${f.roomOptions.length} room sets` : ''}${f.flightOptions ? `, ${f.flightOptions.length} flight options` : ''}.` });
+      const base = `Rendered. ${f.pilgrimCount} ${f.pilgrimCount === 1 ? 'person' : 'people'}, ${f.hotels.length} hotels${f.roomOptions ? `, ${f.roomOptions.length} room sets` : ''}${f.flightOptions ? `, ${f.flightOptions.length} flight options` : ''}.`;
+      const warn = await verifyAgainstCatalog(f).catch(() => null);
+      setStatus({ msg: warn ? `${base} ⚠ ${warn}` : base, err: false });
     } catch (e) {
       setStatus({ msg: `Failed: ${e.message}`, err: true });
     }
@@ -170,6 +173,16 @@ export default function App() {
     setActiveId(b.id);
     setView('edit');
   }
+  function duplicateBooking() {
+    const taken = new Set(bookings.map((b) => b.name));
+    let name = `${active.name} (copy)`;
+    for (let i = 2; taken.has(name); i++) name = `${active.name} (copy ${i})`;
+    const copy = { ...structuredClone(active), id: newId(), name };
+    setBookings((bs) => [...bs, copy]);
+    setActiveId(copy.id);
+    setView('edit');
+    setStatus({ msg: `Duplicated to "${name}".` });
+  }
   function removeBooking(id) {
     setBookings((bs) => {
       const next = bs.filter((b) => b.id !== id);
@@ -234,6 +247,7 @@ export default function App() {
             onCopySummary={copySummary}
             onExportAllJson={exportAllJson}
             onExportActiveJson={exportActiveJson}
+            onDuplicate={duplicateBooking}
             onClearAll={clearAll}
             hasActiveData={!!active.fields}
             hasData={bookings.some((b) => b.fields)}
@@ -270,6 +284,10 @@ export default function App() {
       </main>
       <footer className="app-footer">
         Built by <a href="https://github.com/empatel96" target="_blank" rel="noreferrer">Muhammed Patel</a>
+        {' · '}
+        <a href="https://6b2ead142d217d0cc6ab4477--nusuk-package-previewer.netlify.app/">
+          Previous version
+        </a>
       </footer>
       <Toast status={status} onDismiss={() => setStatus('')} />
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />

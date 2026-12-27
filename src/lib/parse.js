@@ -183,12 +183,19 @@ export function tripDays(outbound, return_) {
   return n ? n + 1 : 0;
 }
 
+const HOTEL_BY_LABEL = {
+  'Madinah Hotel': { key: 'madinah', name: 'Madinah' },
+  'Makkah Hotel 1': { key: 'makkah', name: 'Makkah' },
+  'Makkah Hotel 2': { key: 'aziziyah', name: 'Aziziyah' },
+};
+
 function parseHotels(doc) {
   const out = [];
-  doc.querySelectorAll('h5').forEach((h5) => {
-    const heading = h5.textContent.trim();
-    if (!/Madinah Hotel|Makkah Hotel/i.test(heading)) return;
-    const section = h5.closest('section');
+  doc.querySelectorAll('h5').forEach((heading) => {
+    const match = HOTEL_BY_LABEL[heading.textContent.trim()];
+    if (!match) return;
+    const { key: city, name: cityName } = match;
+    const section = heading.closest('section');
     const card = section?.querySelector('.dga-card-content');
     if (!card) return;
 
@@ -201,7 +208,9 @@ function parseHotels(doc) {
 
     const nights = nightsBetween(checkIn, checkOut);
     out.push({
-      label: `${heading.replace(/ Hotel.*/i, '')}${nights ? ` · ${nights} night${nights === 1 ? '' : 's'}` : ''}`,
+      label: `${cityName}${nights ? ` · ${nights} night${nights === 1 ? '' : 's'}` : ''}`,
+      city,
+      cityName,
       hotel,
       roomLine: `${roomType} · ${beds} · ${checkIn} → ${checkOut}`,
       checkIn,

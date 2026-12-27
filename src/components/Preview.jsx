@@ -1,4 +1,5 @@
 import { tripDays } from '../lib/parse.js';
+import Timeline from './Timeline.jsx';
 
 export default function Preview({ fields: f }) {
   const days = tripDays(f.outbound, f.return_);
@@ -12,6 +13,8 @@ export default function Preview({ fields: f }) {
           {f.pilgrimCount} {f.pilgrimCount === 1 ? 'traveller' : 'travellers'} · {f.tripRange}
         </div>
       </header>
+
+      <Timeline fields={f} />
 
       <Section title="Flights">
         <FlightLine label="Outbound" leg={f.outbound} />

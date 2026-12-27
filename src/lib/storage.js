@@ -1,4 +1,5 @@
-export const STORAGE_KEY = 'nusuk-infographic:v1';
+export const STORAGE_KEY = 'nusuk-infographic:v2';
+export const SCHEMA_VERSION = 3;
 
 export const newId = () =>
   (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
@@ -7,34 +8,67 @@ export const emptyBooking = (name) => ({
   id: newId(), name, html: '', roomingHtml: '', flightHtml: '', fields: null,
 });
 
+const CITY_BY_LABEL = {
+  madinah: { key: 'madinah', name: 'Madinah' },
+  makkah: { key: 'makkah', name: 'Makkah' },
+  aziziyah: { key: 'aziziyah', name: 'Aziziyah' },
+};
+
+function addHotelCity(hotel) {
+  if (hotel.city) return hotel;
+  const first = String(hotel.label || '').trim().split(/[\s·]+/)[0]?.toLowerCase() || '';
+  const info = CITY_BY_LABEL[first];
+  if (!info) return hotel;
+  return { ...hotel, city: info.key, cityName: info.name };
+}
+
+function upgradeToV3(bookings) {
+  return bookings.map((b) => {
+    if (!b.fields?.hotels) return b;
+    return { ...b, fields: { ...b.fields, hotels: b.fields.hotels.map(addHotelCity) } };
+  });
+}
+
 export function migrate(saved) {
-  if (saved?.bookings?.length) return saved;
+  if (saved?.bookings?.length) {
+    const version = saved.version || 2;
+    const bookings = version < 3 ? upgradeToV3(saved.bookings) : saved.bookings;
+    return { ...saved, bookings, version: SCHEMA_VERSION };
+  }
   // Old shape: single booking at top level.
   if (saved?.html || saved?.fields) {
     return {
-      bookings: [{
+      version: SCHEMA_VERSION,
+      bookings: upgradeToV3([{
         id: newId(),
         name: saved.fields?.packageName || 'Booking 1',
         html: saved.html || '',
         roomingHtml: saved.roomingHtml || '',
         flightHtml: saved.flightHtml || '',
         fields: saved.fields || null,
-      }],
+      }]),
       activeId: null,
       fx: saved.fx ?? 0.21,
       fxDate: saved.fxDate || '',
     };
   }
-  return { bookings: [emptyBooking('Booking 1')], activeId: null, fx: 0.21, fxDate: '' };
+  return {
+    version: SCHEMA_VERSION,
+    bookings: [emptyBooking('Booking 1')],
+    activeId: null, fx: 0.21, fxDate: '',
+  };
 }
 
 export const loadSaved = () => {
-  try { return migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}); }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nusuk-infographic:v1');
+    return migrate(JSON.parse(raw) || {});
+  }
   catch { return migrate({}); }
 };
 
 export function buildExportPayload({ bookings, activeId, fx, fxDate }) {
-  return JSON.stringify({ version: 2, bookings, activeId, fx, fxDate }, null, 2);
+  return JSON.stringify({ version: SCHEMA_VERSION, bookings, activeId, fx, fxDate }, null, 2);
 }
 
 export function exportAllFilename(count) {
