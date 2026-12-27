@@ -686,6 +686,8 @@ body {
 .cmp-diff { color: #b26b00; font-weight: 600; margin-left: 4px; }
 .cmp-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
 .cmp-alt { font-style: italic; opacity: 0.8; }
+.cmp-cheap { color: #1e7d34; font-weight: 600; }
+.cmp-dear { color: #b3261e; font-weight: 600; }
 .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px 2px; }
 .cmp-scroll .cmp-table { min-width: 640px; }
 .cmp-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }

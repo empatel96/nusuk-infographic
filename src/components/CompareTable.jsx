@@ -36,7 +36,8 @@ function exportCsv(rows, filename) {
     for (let i = 0; i < slotCount; i++) {
       slotCells.push(hotelFor(r, i));
       const rm = roomsFor(r, i);
-      slotCells.push([rm.picked, rm.others && `alt: ${rm.others}`].filter(Boolean).join(' | '));
+      const altStr = rm.others.map((o) => o.label).join(' · ');
+      slotCells.push([rm.picked, altStr && `alt: ${altStr}`].filter(Boolean).join(' | '));
     }
     lines.push([
       r.name, r.pkg, r.range,
@@ -101,14 +102,23 @@ function hotelFor(r, slotIdx) {
   return r.view.hotels?.[slotIdx]?.hotel || '—';
 }
 
+const roomPrice = (rm) => (rm.dataPrice || 0) + (rm.dataVat || 0);
+
 function roomsFor(r, slotIdx) {
   const opt = r.view.roomOptions?.[slotIdx];
-  if (!opt) return { picked: '—', others: '' };
+  if (!opt) return { picked: '—', others: [] };
   const picked = opt.rooms.filter((rm) => rm.qty > 0);
   const others = opt.rooms.filter((rm) => rm.qty === 0 && rm.available);
+  const baseline = picked.length ? Math.min(...picked.map(roomPrice)) : null;
   return {
     picked: picked.length ? picked.map((rm) => `${rm.qty}× ${rm.type} £${rm.priceGbp}`).join(', ') : '—',
-    others: others.map((rm) => `${rm.type} £${rm.priceGbp}`).join(' · '),
+    others: others.map((rm) => {
+      const d = baseline != null ? roomPrice(rm) - baseline : 0;
+      return {
+        label: `${rm.type} £${rm.priceGbp}`,
+        cls: d < 0 ? 'cmp-cheap' : d > 0 ? 'cmp-dear' : '',
+      };
+    }),
   };
 }
 
@@ -161,7 +171,17 @@ function ComparisonPanel({ rows }) {
                   <td key={r.id}>
                     <div>{hotelFor(r, i)}</div>
                     <div className="cmp-sub">{rm.picked}</div>
-                    {rm.others && <div className="cmp-sub cmp-alt">Alt: {rm.others}</div>}
+                    {rm.others.length > 0 && (
+                      <div className="cmp-sub cmp-alt">
+                        Alt:{' '}
+                        {rm.others.map((o, j) => (
+                          <span key={j} className={o.cls}>
+                            {j > 0 && ' · '}
+                            {o.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </td>
                 );
               })}
