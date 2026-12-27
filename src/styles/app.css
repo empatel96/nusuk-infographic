@@ -608,8 +608,21 @@ body {
 }
 .tab:hover { background: #f5f0e0; }
 .tab--on { background: var(--green); color: #fff; border-color: var(--green); font-weight: 700; }
+.tab--on:hover { background: var(--green-edge); }
 .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab input { font: inherit; border: 0; background: transparent; color: inherit; width: 120px; outline: 0; }
+.tab input {
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  padding: 2px 6px;
+  width: 140px;
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(42, 142, 92, 0.25);
+}
+.tab input:focus { box-shadow: 0 0 0 2px rgba(42, 142, 92, 0.45); }
 .tab-x {
   background: transparent;
   border: 0;

@@ -234,7 +234,7 @@ export default function App() {
         <button type="button" className="header-help" onClick={() => setHelpOpen(true)}>
           Help
         </button>
-        <label className="header-import">
+        <label className="header-import" title="Load a backup file you exported earlier">
           <span>Import Data</span>
           <input
             type="file"
