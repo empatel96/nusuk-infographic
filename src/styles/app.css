@@ -790,3 +790,78 @@ body {
   font-size: 11px;
   font-family: inherit;
 }
+
+.import-dialog {
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  max-width: 460px;
+  width: calc(100% - 32px);
+  background: var(--cream);
+  color: var(--ink);
+}
+.import-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.import-body { padding: 20px 24px 24px; }
+.import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.import-head h2 { margin: 0; font-size: 18px; }
+.import-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+.import-close:hover { color: var(--ink); }
+.import-text { margin: 0 0 10px; line-height: 1.5; }
+.import-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.import-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.import-btn b { font-size: 14px; }
+.import-btn span { font-size: 12px; color: var(--muted); }
+.import-btn:hover { border-color: var(--ink); }
+.import-btn--primary {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.import-btn--primary span { color: rgba(255, 255, 255, 0.85); }
+.import-btn--primary:hover { background: var(--green-edge); border-color: var(--green-edge); }
+.import-btn--danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.import-btn--danger span { color: rgba(255, 255, 255, 0.9); }
+.import-btn--danger:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
+.import-btn--ghost {
+  align-items: center;
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+}
+.import-btn--ghost:hover { color: var(--ink); border-color: var(--line); }

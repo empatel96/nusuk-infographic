@@ -16,6 +16,7 @@ import Tabs from './components/Tabs.jsx';
 import CompareTable from './components/CompareTable.jsx';
 import Toast from './components/Toast.jsx';
 import HelpModal from './components/HelpModal.jsx';
+import ImportModal from './components/ImportModal.jsx';
 
 const flag = (name) => {
   const url = new URLSearchParams(location.search).get(name);
@@ -37,6 +38,7 @@ export default function App() {
   const [fxDate, setFxDate] = useState(initial.fxDate || '');
   const [status, setStatus] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [pendingImport, setPendingImport] = useState(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -156,15 +158,29 @@ export default function App() {
   async function importJson(file) {
     try {
       const data = migrate(JSON.parse(await file.text()));
-      const { bookings: merged, fresh } = mergeImportedBookings(bookings, data.bookings, active);
-      setBookings(merged);
-      setActiveId(fresh[0].id);
-      if (data.fx != null) setFx(data.fx);
-      setFxDate(data.fxDate || '');
-      setStatus({ msg: `Imported ${fresh.length} booking${fresh.length === 1 ? '' : 's'}.` });
+      setPendingImport(data);
     } catch (e) {
       setStatus({ msg: `Import failed: ${e.message}`, err: true });
     }
+  }
+
+  function applyImport(mode) {
+    const data = pendingImport;
+    if (!data) return;
+    let fresh;
+    if (mode === 'replace') {
+      fresh = data.bookings.map((b) => ({ ...b, id: newId() }));
+      setBookings(fresh);
+    } else {
+      const res = mergeImportedBookings(bookings, data.bookings, active);
+      setBookings(res.bookings);
+      fresh = res.fresh;
+    }
+    setActiveId(fresh[0].id);
+    if (data.fx != null) setFx(data.fx);
+    setFxDate(data.fxDate || '');
+    setStatus({ msg: `${mode === 'replace' ? 'Replaced with' : 'Added'} ${fresh.length} booking${fresh.length === 1 ? '' : 's'}.` });
+    setPendingImport(null);
   }
 
   function addBooking() {
@@ -219,7 +235,7 @@ export default function App() {
           Help
         </button>
         <label className="header-import">
-          <span>Import Backup</span>
+          <span>Import Data</span>
           <input
             type="file"
             accept="application/json,.json"
@@ -291,6 +307,13 @@ export default function App() {
       </footer>
       <Toast status={status} onDismiss={() => setStatus('')} />
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <ImportModal
+        open={!!pendingImport}
+        count={pendingImport?.bookings.length || 0}
+        existingCount={bookings.length}
+        onChoose={applyImport}
+        onCancel={() => setPendingImport(null)}
+      />
     </div>
   );
 }

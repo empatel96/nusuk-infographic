@@ -130,7 +130,7 @@ export default function HelpModal({ open, onClose }) {
               <b>Export all</b> saves every booking to one file.
             </li>
             <li>
-              <b>Import Backup</b> (top right) loads a saved file back in.
+              <b>Import Data</b> (top right) loads a saved file back in.
             </li>
             <li>
               <b>Clear all</b> wipes everything and starts fresh.
