@@ -52,7 +52,7 @@ export default function App() {
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);
     decodeShare(m[1])
-      .then((data) => setPendingImport(migrate(data)))
+      .then((data) => queueImport(migrate(data)))
       .catch((e) => setStatus({ msg: `Shared link invalid: ${e.message}`, err: true }));
   }, []);
 
@@ -198,14 +198,25 @@ export default function App() {
   async function importJson(file) {
     try {
       const data = migrate(JSON.parse(await file.text()));
-      setPendingImport(data);
+      queueImport(data);
     } catch (e) {
       setStatus({ msg: `Import failed: ${e.message}`, err: true });
     }
   }
 
-  function applyImport(mode) {
-    const data = pendingImport;
+  const isBlankBooking = (b) =>
+    !b.fields && !b.html?.trim() && !b.roomingHtml?.trim() && !b.flightHtml?.trim();
+
+  function queueImport(data) {
+    if (bookings.length === 1 && isBlankBooking(bookings[0])) {
+      applyImport('replace', data);
+    } else {
+      setPendingImport(data);
+    }
+  }
+
+  function applyImport(mode, dataArg) {
+    const data = dataArg || pendingImport;
     if (!data) return;
     let fresh;
     if (mode === 'replace') {
