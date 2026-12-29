@@ -1,7 +1,9 @@
 const BOOKMARKLET = `javascript:(async()=>{try{document.querySelectorAll('.loading-overlay.d-flex').forEach(el=>el.remove());await navigator.clipboard.writeText(document.documentElement.outerHTML);alert('Nusuk HTML copied — paste into the app');}catch(e){alert('Copy failed: '+e.message);}})();`;
+const SPINNER_REMOVER = `javascript:(()=>{document.querySelectorAll('.loading-overlay.d-flex').forEach(el=>el.remove());})();`;
 
 const ICON_PATHS = {
-  image: 'M3 5h14v10H3zM3 12l4-4 4 4 3-3 3 3v2H3zM12 7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z',
+  image:
+    'M3 5h14v10H3zM3 12l4-4 4 4 3-3 3 3v2H3zM12 7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z',
   text: 'M4 5h12M4 9h12M4 13h8',
   code: 'M7 6L3 10l4 4M13 6l4 4-4 4',
   copy: 'M6 6h8v10H6zM4 4h8v2M4 4v10h2',
@@ -13,8 +15,17 @@ const ICON_PATHS = {
 
 function Icon({ name }) {
   return (
-    <svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor'
-      strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <svg
+      width='14'
+      height='14'
+      viewBox='0 0 20 20'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='1.8'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      aria-hidden='true'
+    >
       <path d={ICON_PATHS[name]} />
     </svg>
   );
@@ -47,14 +58,18 @@ export default function Controls({
 }) {
   return (
     <div className='controls'>
+      <p className='bookmarklet-intro'>Drag these to your bookmarks bar.</p>
       <div className='bookmarklet'>
         <a href={BOOKMARKLET} onClick={(e) => e.preventDefault()} draggable>
           Grab Nusuk HTML
         </a>
-        <span>
-          Drag ↑ to your bookmarks bar. On any Nusuk page, click it, then paste
-          below.
-        </span>
+        <span>On any Nusuk page, click it, then paste below.</span>
+      </div>
+      <div className='bookmarklet bookmarklet-alt'>
+        <a href={SPINNER_REMOVER} onClick={(e) => e.preventDefault()} draggable>
+          Spinner Remover
+        </a>
+        <span>Click it to remove the spinner whenever it appears on Nusuk.</span>
       </div>
       <label>
         <span>Nusuk Checkout page HTML</span>
@@ -123,20 +138,36 @@ export default function Controls({
         <section className='btn-group'>
           <h4 className='btn-group-title'>Share this booking</h4>
           <div className='btn-row'>
-            <button type='button' className='btn btn-primary' onClick={onDownloadPng}>
+            <button
+              type='button'
+              className='btn btn-primary'
+              onClick={onDownloadPng}
+            >
               <Icon name='image' /> Download image
             </button>
-            <button type='button' className='btn btn-secondary' onClick={onCopySummary}>
+            <button
+              type='button'
+              className='btn btn-secondary'
+              onClick={onCopySummary}
+            >
               <Icon name='text' /> Copy text summary
             </button>
             {multiBookingCount > 1 && (
-              <button type='button' className='btn btn-secondary' onClick={onCopyAllSummaries}
-                title='Copy text summaries for every booking as one block'>
+              <button
+                type='button'
+                className='btn btn-secondary'
+                onClick={onCopyAllSummaries}
+                title='Copy text summaries for every booking as one block'
+              >
                 <Icon name='text' /> Copy all summaries ({multiBookingCount})
               </button>
             )}
             {showSvg && (
-              <button type='button' className='btn btn-secondary' onClick={onDownloadSvg}>
+              <button
+                type='button'
+                className='btn btn-secondary'
+                onClick={onDownloadSvg}
+              >
                 <Icon name='code' /> Download SVG
               </button>
             )}
@@ -148,16 +179,28 @@ export default function Controls({
         <section className='btn-group'>
           <h4 className='btn-group-title'>Save or send to another device</h4>
           <div className='btn-row'>
-            <button type='button' className='btn btn-primary' onClick={onCopyShareLink}
-              title='Copy a short link that opens this setup on another device'>
+            <button
+              type='button'
+              className='btn btn-primary'
+              onClick={onCopyShareLink}
+              title='Copy a short link that opens this setup on another device'
+            >
               <Icon name='link' /> Copy share link
             </button>
             {hasActiveData && (
-              <button type='button' className='btn btn-secondary' onClick={onExportActiveJson}>
+              <button
+                type='button'
+                className='btn btn-secondary'
+                onClick={onExportActiveJson}
+              >
                 <Icon name='save' /> Export this booking
               </button>
             )}
-            <button type='button' className='btn btn-secondary' onClick={onExportAllJson}>
+            <button
+              type='button'
+              className='btn btn-secondary'
+              onClick={onExportAllJson}
+            >
               <Icon name='share' /> Export all
             </button>
           </div>
@@ -167,7 +210,11 @@ export default function Controls({
       {hasData && (
         <section className='btn-group'>
           <div className='btn-row'>
-            <button type='button' className='btn btn-danger' onClick={onClearAll}>
+            <button
+              type='button'
+              className='btn btn-danger'
+              onClick={onClearAll}
+            >
               <Icon name='trash' /> Clear all
             </button>
           </div>
